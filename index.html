@@ -165,7 +165,7 @@ kbd{font-family:var(--f-key);font-weight:800;display:inline-flex;align-items:cen
 
 <div class="wrap" id="app">
   <div class="top">
-    <div class="brand">블렌더 단축키 복습<small>메뉴 기능 + 단축키 · 블렌더 10분류 · 뱀부 3분류 · 108장 · 메뉴 이름 필기</small></div>
+    <div class="brand">블렌더 단축키 복습<small>메뉴 기능 + 단축키 · 블렌더 10분류 · 뱀부 4분류 · Plasticity 3분류 · 메뉴 이름 필기</small></div>
     <div class="size"><button id="fsm" aria-label="글씨 작게">가−</button><button id="fsp" aria-label="글씨 크게">가+</button></div>
   </div>
   <div class="tools"><button id="mic" aria-pressed="false">🎤 말로 풀기 꺼짐</button><button id="snd" aria-pressed="false">🔕 소리 꺼짐</button></div>
@@ -178,6 +178,7 @@ kbd{font-family:var(--f-key);font-weight:800;display:inline-flex;align-items:cen
    키·메뉴 경로: 블렌더 5.2 blender_default.py · space_view3d.py 로 확인 (2026-11-14).
    ⑨ 숫자: 3d-print 스킬 references/tolerances.md (FDM 일반값).
    ⑪~⑬ 뱀부: 연습/뱀부/뱀부-01~31 연습.json 의 키·자리(실물 시험 통과분)만 · 영어 이름은 Bambu Studio resources/i18n/ko/BambuStudio.mo 대조 (2026-11-14).
+   ⑱~⑳ Plasticity: plasticity-도우미/단축키한장.json · 도구설명.json · ㉑ 뱀부: 공식 KBShortcutsDialog.cpp + 설치본 ko .mo (2026-12-22).
    kind: key(기본) · mouse · menu(메뉴·칸 이름) · num(숫자) · word(말). then = 앞 키로 연 메뉴에서 고를 것. */
 const CATS = [
  {n:1, name:"화면과 길 찾기", tip:"마우스 가운데 휠과 숫자패드로 보는 자리 바꾸기"},
@@ -197,6 +198,10 @@ const CATS = [
  {n:15, name:"메뉴 이름 · 필기", tip:"블렌더 화면의 영어 메뉴·칸 이름. 하는 일을 보고 영어 이름을 골라요 — 보기는 헷갈리는 같은 무리끼리 나와요"},
  {n:16, name:"중급·뱀부 필수 메뉴", tip:"중급 연습·뱀부에서 꼭 찾아가야 하는 서랍·칸 자리. 하고 싶은 일을 보고 어디로 가는지 골라요 — 틀리면 PC 🧊 3D 연습 몇 번에서 해 보면 되는지 알려 줘요"},
  {n:17, name:"바스미싱 메뉴", tip:"가게 바스미싱(다하오 화면)에서 우리 일 — DST 불러오기 → 판 밖 이송 + 2HP → 새 번호로 저장 — 에 쓰는 칸 자리. 사장실 🧵 바스미싱 「기능 지도」와 같은 내용이에요"},
+ {n:18, name:"Plasticity 보기·고르기", tip:"Plasticity 화면 돌려 보기와 1~5 고르기 모드. 숫자패드 시점 · Alt+Z · H 는 블렌더와 같고, Esc · Alt+A 는 달라요"},
+ {n:19, name:"Plasticity 만들기·고치기", tip:"E 밀어 올리기 · Q 합치기·빼기 · B 모서리 굴리기처럼 모양을 만드는 키. G · R · S 는 블렌더와 같아요"},
+ {n:20, name:"Plasticity 명령 중 키 · 파일", tip:"명령을 쓰는 중에 누르는 키(Shift+Z · V · D)와 지우기 · 저장 · 내보내기"},
+ {n:21, name:"뱀부 키 더 (보기·옮기기·출력)", tip:"뱀부 공식 단축키 목록(Shift+?)에서 더 고른 키. 뱀부 옮기기는 M, 복제는 Ctrl+K — 블렌더와 달라요"},
 ];
 const CARDS = [
  /* ① 화면과 길 찾기 */
@@ -428,6 +433,129 @@ const CARDS = [
   why:"두 부품 경계가 빗살처럼 맞물려 안 떨어져요", where:["왼쪽 프로세스","🔍 「빔 연동」","빔 연동 사용 ✓"], origin:"빔 = 막대. 연동 = 서로 물림(interlocking)", near:["bshell","bsupif","bseq"]},
  {id:"bshell", cat:13, kind:"menu", keys:["인터페이스 쉘"], ko:"색 경계 구멍 막기", en:"Interface shells", task:"색이 바뀌는 경계층에 생기는 구멍을 없애려면?", mode:"뱀부 · 프로세스 · 🔍 검색",
   why:"객체별 출력과 같이 켜요", where:["왼쪽 프로세스","🔍 「인터페이스 쉘」 ✓"], origin:"쉘(Shell) = 껍데기. 경계마다 껍데기를 한 겹", near:["bseq","bbeam","bsupif"]},
+ /* ⑱~㉑ Plasticity — 근거: plasticity-도우미/단축키한장.json · 도구설명.json (공식 PDF doc.plasticity.xyz 2026.1 + 앱 키맵, 2026-12-22) */
+ /* ⑱ Plasticity 보기·고르기 */
+ {id:"pxnp7", cat:18, keys:["숫자패드 7"], ko:"위에서 보기", en:"Navigate to Top", task:"네임택 윤곽을 그리려고 바로 위에서 내려다보려면?", mode:"Plasticity · 화면 위에서",
+  why:"윤곽을 그릴 때 가장 많이 써요", where:["Plasticity","시점 돌리기"], origin:"블렌더와 같은 키. 숫자패드 1 = 앞 · 3 = 오른쪽 · Ctrl 붙이면 반대쪽", near:["pxnp5","pxspace","pxslash"]},
+ {id:"pxnp5", cat:18, keys:["숫자패드 5"], ko:"원근 끄고 켜기", en:"Toggle Orthographic Camera", task:"멀리 있는 게 작아 보이는 원근을 꺼서 길이를 눈으로 비교하려면?", mode:"Plasticity · 화면 위에서",
+  why:"끄면 길이·줄 맞춤을 눈으로 보기 쉬워요", where:["Plasticity","시점 돌리기"], origin:"블렌더와 같은 키", near:["pxnp7","pxslash","pxaltz"]},
+ {id:"pxspace", cat:18, keys:["Space"], ko:"고른 면과 마주 보게 시점 돌리기", en:"Navigate to Selection Space", task:"기울어진 면을 골랐어요. 그 면을 똑바로 마주 보려면?", mode:"Plasticity · 면 고른 뒤",
+  why:"기울어진 면 위에 그림을 그리기 전에", where:["Plasticity","시점 돌리기"], origin:"Space = 고른 것과 마주 보기. Shift+Space 는 그 면을 작업 바닥으로", near:["pxss","pxnp7","pxslash"]},
+ {id:"pxslash", cat:18, keys:["/"], ko:"고른 것을 화면 가운데 크게", en:"Viewport: Focus", task:"작은 고리 부분을 화면 가운데 꽉 차게 보려면?", mode:"Plasticity · 고른 뒤",
+  why:"아무것도 안 골랐으면 전체가 보여요", where:["Plasticity","시점 돌리기"], origin:"⚠ 블렌더는 숫자패드 . · 뱀부는 Z", near:["pxiso","pxnp7","pxspace"]},
+ {id:"pxaltz", cat:18, keys:["Alt","Z"], ko:"엑스레이 (속이 비쳐 보임)", en:"Viewport: Toggle X-ray Mode", task:"덩어리 뒤에 숨은 선을 고르려면 무엇을 켜나요?", mode:"Plasticity · 화면 위에서",
+  why:"덩어리가 유리처럼 비쳐 뒤쪽 것이 보여요", where:["Plasticity","시점 돌리기"], origin:"블렌더와 같은 키", near:["pxiso","pxnp5","pxh"]},
+ {id:"pxiso", cat:18, keys:["."], ko:"이것만 보기 (나머지 잠시 감춤)", en:"Isolate", task:"글자만 따로 다듬으려고 고른 것만 남기고 나머지를 잠시 감추려면?", mode:"Plasticity · 고른 뒤",
+  why:"글자만 따로 다듬을 때", where:["Plasticity","시점 돌리기"], origin:"Alt+. 을 누르면 다시 모두 보여요", near:["pxh","pxslash","pxalth"]},
+ {id:"px1", cat:18, keys:["1"], ko:"점만 골라지게", en:"Selection Mode: Set Control Point", task:"클릭하면 점(제어점)만 골라지게 하려면?", mode:"Plasticity · 어디서나",
+  why:"곡선의 점 하나만 옮길 때", where:["Plasticity","무엇을 고를지 정하기"], origin:"1 점 · 2 모서리 · 3 면 · 4 덩어리 · 5 또는 Tab 전부", near:["px2","px3","px4"]},
+ {id:"px2", cat:18, keys:["2"], ko:"모서리만 골라지게", en:"Selection Mode: Set Edge", task:"모서리를 굴리려고(B) 모서리만 골라지게 하려면?", mode:"Plasticity · 어디서나",
+  why:"B 로 모서리 굴리기 전에 먼저 눌러요", where:["Plasticity","무엇을 고를지 정하기"], origin:"블렌더 편집 모드 2 = 선과 같은 생각", near:["px1","px3","pxb"]},
+ {id:"px3", cat:18, keys:["3"], ko:"면만 골라지게", en:"Selection Mode: Set Face", task:"윗면 하나만 골라 밀어 올리려면 먼저 몇 번?", mode:"Plasticity · 어디서나",
+  why:"원통 면을 골라 = 로 지름을 볼 때도", where:["Plasticity","무엇을 고를지 정하기"], origin:"블렌더 편집 모드 3 = 면과 같은 생각", near:["px2","px4","pxtab"]},
+ {id:"px4", cat:18, keys:["4"], ko:"덩어리만 골라지게", en:"Selection Mode: Set Solid", task:"클릭하면 덩어리 통째로 골라지게 하려면?", mode:"Plasticity · 어디서나",
+  why:"덩어리를 골라 = 누르면 가로·세로·높이 세 변이 떠요", where:["Plasticity","무엇을 고를지 정하기"], origin:"4 = 통째로", near:["px3","pxtab","px1"]},
+ {id:"pxtab", cat:18, keys:["Tab"], ko:"전부 골라지게 (원래대로)", en:"Selection Mode: Set All", task:"고르기 모드가 헷갈려요. 무엇이든 골라지는 기본으로 돌아가려면?", mode:"Plasticity · 어디서나",
+  why:"헷갈리면 Tab", where:["Plasticity","무엇을 고를지 정하기"], origin:"5 를 눌러도 같아요. ⚠ 블렌더 Tab = 편집 모드", near:["px4","pxesc","px1"]},
+ {id:"pxa", cat:18, keys:["A"], ko:"전부 고르기", en:"Select All", task:"화면에 보이는 것을 모두 고르려면?", mode:"Plasticity · 어디서나",
+  why:"숨긴 것과 잠근 것은 안 골라져요", where:["Plasticity","골라 둔 것 바꾸기"], origin:"블렌더와 같은 키. ⚠ 뱀부 A = 판 위 정렬", near:["pxalta","pxesc","barr"]},
+ {id:"pxesc", cat:18, keys:["Esc"], ko:"고르기 풀기", en:"Deselect All", task:"엉뚱한 것이 같이 골라졌어요. 고른 것을 모두 풀려면?", mode:"Plasticity · 어디서나",
+  why:"합치기 전에 고른 것을 비우고 다시 고를 때", where:["Plasticity","골라 둔 것 바꾸기"], origin:"⚠ 블렌더는 Alt+A. 명령 중이면 명령이 먼저 취소돼요", near:["pxalta","pxa","pxtab"]},
+ {id:"pxalta", cat:18, keys:["Alt","A"], ko:"고른 것 뒤집기", en:"Invert Selection", task:"모서리 하나만 빼고 나머지를 모두 고르려면? (뺄 것을 고른 뒤)", mode:"Plasticity · 고른 뒤",
+  why:"뺄 것이 적을 때 빨라요", where:["Plasticity","골라 둔 것 바꾸기"], origin:"⚠ 블렌더 Alt+A = 고르기 풀기 — 정반대!", near:["pxesc","pxa","pxh"]},
+ {id:"pxh", cat:18, keys:["H"], ko:"고른 것 감추기", en:"Hide Selected", task:"받침대를 잠깐 치우고 네임택만 보려면? (받침대 고른 뒤)", mode:"Plasticity · 고른 뒤",
+  why:"지우는 게 아니라 잠시 숨겨요", where:["Plasticity","숨기기 · 보이기"], origin:"블렌더와 같은 키. Alt+H 로 모두 돌아와요", near:["pxalth","pxiso","pxdel"]},
+ {id:"pxalth", cat:18, keys:["Alt","H"], ko:"숨긴 것 전부 되살리기", en:"Unhide All", task:"뭔가 사라졌어요. 숨긴 것을 모두 다시 보이게 하려면?", mode:"Plasticity · 어디서나",
+  why:"뭔가 사라졌으면 이것부터 눌러 봐요", where:["Plasticity","숨기기 · 보이기"], origin:"블렌더와 같은 키", near:["pxh","pxiso","pxcz"]},
+ /* ⑲ Plasticity 만들기·고치기 */
+ {id:"pxe", cat:19, keys:["E"], ko:"밀어 올리기 (두께 주기)", en:"Extrude", task:"네임택 윤곽 그림에 2.4mm 두께를 주려면?", mode:"Plasticity · 그림·면 고른 뒤",
+  why:"가장 많이 쓰는 도구. 선 그림이 이때 물건이 돼요", where:["Plasticity","입체 만들기 · 깎기"], origin:"블렌더와 같은 키. 명령 중 D = 거리 칸에 숫자", near:["pxq","pxp","pxed"]},
+ {id:"pxq", cat:19, keys:["Q"], ko:"합치기 · 빼기 (불리언)", en:"Boolean", task:"판에서 기둥을 빼서 고리 구멍을 뚫으려면?", mode:"Plasticity · 덩어리 둘 고른 뒤",
+  why:"구멍은 전부 이걸로 뚫어요. 합치기·빼기·겹친 곳만 세 가지", where:["Plasticity","입체 만들기 · 깎기"], origin:"⚠ 빼낼 기둥은 판보다 길게 (면이 딱 겹치면 실패) · 메시(STL)는 안 돼요", near:["pxe","pxj","pxc"]},
+ {id:"pxb", cat:19, keys:["B"], ko:"모서리 굴리기", en:"Fillet", task:"네임택 테두리 모서리를 둥글게 깎으려면? (2 로 모서리 고른 뒤)", mode:"Plasticity · 모서리 고른 뒤",
+  why:"강아지 목에 닿는 물건이라 꼭 필요해요. 테두리 0.3~0.8mm", where:["Plasticity","그리기 · 선 다듬기"], origin:"⚠ 굴림 값이 판 두께 절반을 넘으면 실패 · 블렌더 베벨은 Ctrl+B", near:["px2","pxq","pxt"]},
+ {id:"pxsc", cat:19, keys:["Shift","C"], ko:"원 그리기 (가운데부터)", en:"Center Circle", task:"고리 구멍 자리에 가운데를 찍고 원을 그리려면?", mode:"Plasticity · 작업 바닥 위",
+  why:"구멍 자리를 잡는 가장 흔한 도구", where:["Plasticity","입체 만들기 · 깎기"], origin:"치는 숫자 = 지름. Tab → 4 → Enter = 지름 4mm · 가장자리에서 2mm 이상 떼요", near:["pxp","pxe","pxo"]},
+ {id:"pxp", cat:19, keys:["P"], ko:"관 만들기", en:"Pipe", task:"그려 둔 원을 굵은 고리로 바꾸려면?", mode:"Plasticity · 선 고른 뒤",
+  why:"지름 8mm 원 + Pipe 2 = 링이 통과하는 고리", where:["Plasticity","입체 만들기 · 깎기"], origin:"고리 굵기 2.0mm 이상. ⚠ 블렌더 P = 떼어내기", near:["pxsc","pxe","p"]},
+ {id:"pxg", cat:19, keys:["G"], ko:"옮기기", en:"Move", task:"고른 글자를 다른 자리로 옮기려면?", mode:"Plasticity · 고른 뒤",
+  why:"누른 뒤 X·Y·Z = 그 축으로만", where:["Plasticity","옮기기 · 복사 · 재질"], origin:"블렌더와 같은 키. ⚠ 뱀부 옮기기는 M", near:["pxr","pxs","pxgz"]},
+ {id:"pxr", cat:19, keys:["R"], ko:"돌리기", en:"Rotate", task:"글자를 15도 기울이려면?", mode:"Plasticity · 고른 뒤",
+  why:"R → X·Y·Z 로 축 → 각도 치고 Enter", where:["Plasticity","옮기기 · 복사 · 재질"], origin:"블렌더·뱀부와 같은 키. V 로 찍은 점이 도는 중심", near:["pxg","pxs","pxsr"]},
+ {id:"pxs", cat:19, keys:["S"], ko:"크기 바꾸기", en:"Scale", task:"고른 장식을 크게 하거나 작게 하려면?", mode:"Plasticity · 고른 뒤",
+  why:"기본은 가운데 기준. V 로 한쪽을 찍으면 그쪽은 그대로", where:["Plasticity","옮기기 · 복사 · 재질"], origin:"블렌더·뱀부와 같은 키", near:["pxg","pxr","pxv"]},
+ {id:"pxsd", cat:19, keys:["Shift","D"], ko:"복제", en:"Duplicate", task:"같은 장식을 반대쪽에도 하나 더 놓으려면?", mode:"Plasticity · 고른 뒤",
+  why:"하나 더 만들고 바로 옮겨요 → 자리에서 Enter", where:["Plasticity","옮기기 · 복사 · 재질"], origin:"블렌더와 같은 키. ⚠ 뱀부 복제는 Ctrl+K", near:["pxaltx","pxg","pxcg"]},
+ {id:"pxaltx", cat:19, keys:["Alt","X"], ko:"대칭 복사", en:"Mirror", task:"나비 왼쪽 날개만 만들고 오른쪽은 거울처럼 붙이려면?", mode:"Plasticity · 반쪽 고른 뒤",
+  why:"좌우 같은 모양은 절반만 만들면 돼요", where:["Plasticity","옮기기 · 복사 · 재질"], origin:"대칭면에 딱 붙여 만들고, 뒤에 Q 합치기로 한 덩어리", near:["pxsd","pxq","pxeq"]},
+ {id:"pxeq", cat:19, keys:["="], ko:"크기 보기 · 고치기 (치수)", en:"Dimension", task:"「지금 이게 몇 mm지?」 고른 덩어리의 가로·세로·높이를 바로 보려면?", mode:"Plasticity · 고른 뒤",
+  why:"숫자를 쳐 넣어 그 자리에서 크기를 고칠 수도 있어요", where:["Plasticity","옮기기 · 복사 · 재질"], origin:"덩어리 = 세 변 · 원통 면 = 지름. 고쳐도 가운데는 그대로라 바닥이 떠요", near:["pxceq","pxs","pxss"]},
+ {id:"pxceq", cat:19, keys:["Ctrl","="], ko:"길이 재기 (치수선 남기기)", en:"Measure Distance", task:"두 점 사이 거리를 재서 화면에 치수선으로 계속 남기려면?", mode:"Plasticity · 선·점 고른 뒤",
+  why:"= 는 보고 끝, 이건 남아서 모양을 고치면 숫자도 따라 바뀌어요", where:["Plasticity","옮기기 · 복사 · 재질"], origin:"만들고 나서 꼭 재 봐요. 커 보여도 5mm 일 수 있어요", near:["pxeq","pxs","pxo"]},
+ {id:"pxsr", cat:19, keys:["Shift","R"], ko:"방금 쓴 도구 한 번 더", en:"Repeat Last Command", task:"방금 쓴 도구를 같은 설정으로 다시 시작하려면?", mode:"Plasticity · 어디서나",
+  why:"같은 굴림·같은 두께를 여러 번 할 때", where:["Plasticity","자주 쓰는 손놀림"], origin:"블렌더와 같은 키. ⚠ 뱀부 Shift+R = 자동 방향", near:["pxf","pxr","bkorient"]},
+ {id:"pxf", cat:19, keys:["F"], ko:"명령 찾기 (이름 쳐서 도구 부르기)", en:"Command Palette", task:"단축키가 없는 상자(Corner Box)·원기둥(Cylinder)을 부르려면?", mode:"Plasticity · 어디서나",
+  why:"영어 이름을 쳐서 아무 도구나 불러요", where:["Plasticity","자주 쓰는 손놀림"], origin:"F = Find. ⚠ 블렌더 F = 면 채우기 · 뱀부 F = 면을 바닥으로", near:["pxsr","f","blay"]},
+ {id:"pxc", cat:19, keys:["C"], ko:"자르기 (덩어리 두 조각)", en:"Cut", task:"몸통과 뚜껑으로 나누려고 선·면을 칼 삼아 덩어리를 가르려면?", mode:"Plasticity · 어디서나",
+  why:"두 쪽이 다 남아요. 필요 없는 쪽은 지워요", where:["Plasticity","입체 만들기 · 깎기"], origin:"C → 자를 덩어리 → 칼로 쓸 선·면 → Enter. 뱀부도 C = 자르기", near:["pxt","pxq","pxx"]},
+ {id:"pxt", cat:19, keys:["T"], ko:"잘라 버리기 (선 토막 없애기)", en:"Trim", task:"겹쳐 그린 선에서 튀어나온 꼬리를 클릭해 없애려면?", mode:"Plasticity · 선 그린 뒤",
+  why:"선끼리 만나는 자리까지 한 토막으로 지워져요", where:["Plasticity","그리기 · 선 다듬기"], origin:"T = Trim(다듬다)", near:["pxc","pxo","pxj"]},
+ {id:"pxo", cat:19, keys:["O"], ko:"나란한 선 (안쪽 테두리)", en:"Offset Curve", task:"네임택 테두리 2mm 안쪽에 장식 선을 하나 더 그리려면?", mode:"Plasticity · 선·면 고른 뒤",
+  why:"마우스로 안·밖을 정하고 간격 숫자 → Enter", where:["Plasticity","그리기 · 선 다듬기"], origin:"O = Offset(띄우다)", near:["pxt","pxsc","pxj"]},
+ {id:"pxj", cat:19, keys:["J"], ko:"붙이기 (선·면판 잇기)", en:"Join", task:"맞닿은 선이나 면판을 하나로 이으려면?", mode:"Plasticity · 고른 뒤",
+  why:"끝이나 모서리가 딱 맞아야 붙어요", where:["Plasticity","그리기 · 선 다듬기"], origin:"⚠ 겹친 덩어리 합치기는 Q · 블렌더 합치기는 Ctrl+J", near:["pxq","pxt","pxo"]},
+ {id:"pxss", cat:19, keys:["Shift","Space"], ko:"고른 면에 작업 바닥 맞추기", en:"Set Construction Plane to Selection", task:"기울어진 면 위에 원을 그리려고 그 면을 작업 바닥으로 삼으려면?", mode:"Plasticity · 면 고른 뒤",
+  why:"기울어진 면 위에 그릴 때", where:["Plasticity","작업 바닥 (작업평면)"], origin:"Space = 그 면과 마주 보기 · Shift+Space = 그 면을 바닥으로", near:["pxspace","pxsc","pxnp7"]},
+ /* ⑳ Plasticity 명령 중에 누르는 키 */
+ {id:"pxgz", cat:20, keys:["Shift","Z"], ko:"바닥면 위에서만 미끄러지기", en:"Move › 높이 고정", task:"G 로 글자를 판 위에 옮기는데 높이가 딸려 올라가지 않게 하려면?", mode:"Plasticity · G 옮기기 중",
+  why:"글자를 판 위에 놓을 때 꼭 써요", where:["G","Shift+Z"], origin:"Shift+Z = Z(높이)만 빼고 움직이기", near:["pxv","pxed","pxg"]},
+ {id:"pxv", cat:20, keys:["V"], ko:"기준점 옮기기", en:"Move · Rotate · Scale › Pivot", task:"S 로 줄이는데 왼쪽은 그대로 두고 오른쪽만 줄이려면?", mode:"Plasticity · G·R·S 중",
+  why:"V → 그대로 둘 쪽 모서리·꼭짓점 클릭 → 그쪽은 안 움직여요", where:["S","V","모서리 클릭"], origin:"Alt+V = 기준점 지우기. R 에선 V 로 찍은 점이 도는 중심", near:["pxgz","pxed","pxs"]},
+ {id:"pxed", cat:20, keys:["D"], ko:"거리 칸 열기 (숫자로)", en:"Extrude › Distance", task:"E 로 밀어 올리는 중, 정확히 2.4mm 를 숫자로 치려면?", mode:"Plasticity · E 밀어 올리기 중",
+  why:"마우스로 어림잡지 말고 숫자로", where:["E","D","2.4 → Enter"], origin:"D = Distance(거리)", near:["pxgz","pxv","pxe"]},
+ {id:"pxdel", cat:20, keys:["Shift","Backspace"], ko:"지우기", en:"Delete", task:"다 쓴 밑그림 선을 지우려면?", mode:"Plasticity · 고른 뒤",
+  why:"면만 지우면 그 자리가 뚫려요. 잘못 지웠으면 Ctrl+Z", where:["Plasticity","자주 쓰는 손놀림"], origin:"⚠ 그냥 X·Backspace 는 녹여 없애기(모서리 없애고 이웃끼리 이음)", near:["pxx","pxh","pxcz"]},
+ {id:"pxx", cat:20, keys:["X"], ko:"녹여 없애기 (모서리 없애고 이음)", en:"Dissolve", task:"합친 뒤 남은 경계선 모서리를 없애려면?", mode:"Plasticity · 모서리 고른 뒤",
+  why:"필요 없는 모서리·점을 없애고 이웃끼리 이어요", where:["Plasticity","자주 쓰는 손놀림"], origin:"⚠ 블렌더 X = 지우기 메뉴. 플라스틱시티 지우기는 Shift+Backspace", near:["pxdel","pxj","pxh"]},
+ {id:"pxcg", cat:20, keys:["Ctrl","G"], ko:"묶기 (그룹)", en:"Group Selected", task:"글자 여러 개를 한꺼번에 옮기려고 묶으려면?", mode:"Plasticity · 고른 뒤",
+  why:"합친 게 아니에요. Alt+G 로 풀려요", where:["Plasticity","묶음 (그룹)"], origin:"⚠ 뱀부 Ctrl+G = 슬라이스 파일 내보내기", near:["pxj","pxq","bexp"]},
+ {id:"pxcz", cat:20, keys:["Ctrl","Z"], ko:"되돌리기", en:"Undo", task:"방금 한 일을 하나 되돌리려면?", mode:"Plasticity · 어디서나",
+  why:"되돌린 걸 다시 하려면 Ctrl+Shift+Z", where:["Plasticity","자주 쓰는 손놀림"], origin:"블렌더·뱀부와 같은 키", near:["pxcs","pxdel","pxalth"]},
+ {id:"pxcs", cat:20, keys:["Ctrl","S"], ko:"저장", en:"Save", task:"작업을 저장하려면? (자주 누르세요)", mode:"Plasticity · 어디서나",
+  why:"자주 눌러요", where:["Plasticity","파일 · 설정"], origin:"블렌더·뱀부와 같은 키", near:["pxexp","pxcz","pximp"]},
+ {id:"pxexp", cat:20, keys:["Ctrl","Shift","E"], ko:"내보내기 (STL·3MF·STEP)", en:"Export", task:"다 만든 네임택을 뱀부로 보내려고 STL 로 내보내려면?", mode:"Plasticity · 어디서나",
+  why:"3D 프린트는 STL 또는 3MF", where:["Plasticity","파일 · 설정"], origin:"E = Export. 받는 쪽 뱀부는 Ctrl+I", near:["pximp","pxcs","bimp"]},
+ {id:"pximp", cat:20, keys:["Ctrl","Shift","O"], ko:"불러와 붙이기", en:"Import/Append", task:"다른 파일(STEP·OBJ)을 지금 파일 안으로 불러오려면?", mode:"Plasticity · 어디서나",
+  why:"Ctrl+O 는 파일 열기(바꿔 열기), 이건 지금 파일에 더하기", where:["Plasticity","파일 · 설정"], origin:"⚠ 메시(STL·OBJ)는 Q 합치기·빼기가 안 돼요", near:["pxexp","pxcs","pxcz"]},
+ /* ㉑ 뱀부 키 더 — 근거: Bambu Studio 공식 단축키 목록 KBShortcutsDialog.cpp (github bambulab/BambuStudio master, 2026-12-22) · 한글 이름 = 설치본 resources/i18n/ko/BambuStudio.mo */
+ {id:"bkmouse", cat:21, kind:"mouse", keys:["왼쪽 버튼 끌기"], ko:"화면 돌려 보기", en:"Rotate View", task:"뱀부에서 판을 빙 돌려 보려면?", mode:"뱀부 · 준비 화면",
+  why:"오른쪽 버튼 끌기 = 화면 옮기기 · 휠 = 가까이·멀리", where:["단축키 목록","Plater"], origin:"⚠ 블렌더는 휠 누른 채 끌기", near:["bkz","bkview","bkarrow"]},
+ {id:"bkz", cat:21, keys:["Z"], ko:"고른 것·전체에 화면 맞추기", en:"Camera view - Fit to scene or selection", task:"고른 키링을 화면에 꽉 차게 보려면?", mode:"뱀부 · 준비 화면",
+  why:"아무것도 안 골랐으면 판 전체", where:["단축키 목록","Plater"], origin:"⚠ 블렌더는 숫자패드 . · Plasticity 는 /", near:["bkview","bkmouse","bkmove"]},
+ {id:"bkview", cat:21, keys:["Ctrl","1"], ko:"위에서 보기", en:"Camera view - Top", task:"뱀부에서 판을 바로 위에서 내려다보려면?", mode:"뱀부 · 준비 화면",
+  why:"Ctrl+0 기본 · 1 위 · 2 아래 · 3 앞 · 4 뒤 · 5 왼쪽 · 6 오른쪽 · 7 비스듬히", where:["단축키 목록","Plater"], origin:"⚠ 블렌더·Plasticity 위에서 보기는 숫자패드 7", near:["bkz","bkmouse","pxnp7"]},
+ {id:"bkmove", cat:21, keys:["M"], ko:"옮기기 (기즈모 이동)", en:"Gizmo move", task:"고른 물체에 이동 화살표를 띄워 옮기려면?", mode:"뱀부 · 물체 클릭 뒤",
+  why:"화살표를 끌거나 칸에 mm 숫자", where:["단축키 목록","Plater"], origin:"M = Move. ⚠ 블렌더·Plasticity 는 G", near:["bkrot","bscale","bkarrow"]},
+ {id:"bkrot", cat:21, keys:["R"], ko:"돌리기 (기즈모 회전)", en:"Gizmo rotate", task:"고른 물체를 손으로 돌리려면?", mode:"뱀부 · 물체 클릭 뒤",
+  why:"⚠ Ctrl+R 은 슬라이스", where:["단축키 목록","Plater"], origin:"R = Rotate. 블렌더·Plasticity 와 같은 키", near:["bkmove","bkorient","bslice"]},
+ {id:"bkorient", cat:21, keys:["Shift","R"], ko:"자동 방향 (알아서 눕히기)", en:"Auto orient", task:"뱀부가 알아서 뽑기 좋은 방향으로 돌려 놓게 하려면?", mode:"뱀부 · 물체 클릭 뒤 (안 고르면 전부)",
+  why:"고른 게 있으면 그것만, 없으면 판의 전부", where:["단축키 목록","Plater"], origin:"⚠ 넓은 면을 직접 고르려면 F(면을 바닥으로)", near:["blay","bkrot","barr"]},
+ {id:"bkarrsel", cat:21, keys:["Shift","A"], ko:"선택한 플레이트만 정렬", en:"Arrange objects on selected plates", task:"판이 여러 장일 때 지금 고른 판의 물체만 늘어놓으려면?", mode:"뱀부 · 준비 화면",
+  why:"A 는 모든 판을 다 정렬해요", where:["단축키 목록","Plater"], origin:"A = 전부 · Shift+A = 고른 판만", near:["barr","bkorient","bkclone"]},
+ {id:"bkarrow", cat:21, keys:["방향키"], ko:"고른 물체 10mm씩 옮기기", en:"Move selection 10 mm", task:"고른 키링을 오른쪽으로 딱 10mm 밀려면?", mode:"뱀부 · 물체 클릭 뒤",
+  why:"Shift+방향키 = 1mm씩", where:["단축키 목록","Plater"], origin:"→ ← = X 방향 · ↑ ↓ = Y 방향", near:["bkmove","bkfil","bkclone"]},
+ {id:"bkfil", cat:21, keys:["1~9"], ko:"고른 물체·부품 필라멘트 번호 바꾸기", en:"Set filament for object/part (1-9)", task:"고른 글자 부품을 2번 필라멘트로 바꾸려면 키보드로?", mode:"뱀부 · 물체·부품 클릭 뒤",
+  why:"오른쪽 클릭 「필라멘트 교체」보다 빨라요", where:["단축키 목록","Plater · Objects List"], origin:"⚠ Plasticity 1~4 = 고르기 모드", near:["bkarrow","bkhelp","bpaint"]},
+ {id:"bkclone", cat:21, keys:["Ctrl","K"], ko:"선택항목 복제 (여러 개 찍기)", en:"Clone selected", task:"같은 키링을 판에 여러 개 늘리려면?", mode:"뱀부 · 물체 클릭 뒤",
+  why:"같은 물체를 하나 더 만들어요. 늘린 뒤 A 로 정렬", where:["단축키 목록","Objects List"], origin:"⚠ 블렌더·Plasticity 복제는 Shift+D", near:["bkarrsel","barr","bkarrow"]},
+ {id:"bkover", cat:21, keys:["Ctrl","L"], ko:"오버행 표시", en:"Show Overhang", task:"서포트가 필요한 들뜬 아랫면을 색으로 보려면?", mode:"뱀부 · 준비 화면",
+  why:"뽑기 전에 서포트 켤지 정할 때", where:["단축키 목록","Plater"], origin:"⚠ Ctrl 없이 L 은 미리보기에서 한 층만 보기", near:["bklayer","bkorient","bsup"]},
+ {id:"bklayer", cat:21, keys:["L"], ko:"한 층만 보기 (미리보기)", en:"One layer mode of the vertical slider", task:"슬라이스 뒤 미리보기에서 지금 층 하나만 떼어 보려면?", mode:"뱀부 · 미리보기 (슬라이스 뒤)",
+  why:"↑ ↓ 로 층을 한 칸씩 오르내려요", where:["단축키 목록","Preview"], origin:"Shift+방향키 = 5배 빠르게", near:["bkover","bslice","bkprint"]},
+ {id:"bkprint", cat:21, keys:["Ctrl","Shift","G"], ko:"플레이트 출력하기 (프린터로 바로)", en:"Print plate", task:"슬라이스한 판을 프린터로 바로 보내 뽑으려면?", mode:"뱀부 · 슬라이스 뒤",
+  why:"파일로만 남기려면 Ctrl+G", where:["단축키 목록","Global"], origin:"⚠ Ctrl+G 는 파일 저장, Shift 붙으면 바로 출력", near:["bexp","bslice","bklayer"]},
+ {id:"bkhelp", cat:21, keys:["Shift","?"], ko:"키보드 단축키 목록 보기", en:"Show keyboard shortcuts list", task:"뱀부 단축키가 기억 안 나요. 목록 창을 띄우려면?", mode:"뱀부 · 어디서나",
+  why:"까먹었을 때 여기서 찾아요", where:["단축키 목록","Global"], origin:"? = 물음표. Plasticity 는 F 로 이름 찾기", near:["bkz","bkarrsel","pxf"]},
 ];
 /* ⑮ 메뉴 이름 · 필기 (2026-11-15) — 연습/_공유/낱말.json 무리·문제 → 공개만들기.mjs 가 낱말카드.mjs 로 아래 줄을 채움(원본 html 에선 빈 칸).
    한 방향(one) 카드 = 「쓰임 → 영어 이름」 문제 하나(item id …f 만) · 보기는 같은 무리 */
@@ -437,7 +565,7 @@ CARDS.push(...WORD_CARDS);
 /* ⑯ 중급·뱀부 필수 메뉴 (2026-11-16 사장님 「중급이나 뱀부랩 작업할때 꼭 필수로 알아야 하는 메뉴로 폰복습에 넣어줘. 틀리면 웹에 어떤것을 봐야하는지도 알려주고」)
    고른 기준 = 중급·뱀부 연습 단계에 나오는 메뉴·칸 중 ①~⑮ 카드·낱말과 겹치지 않는 「어디로 가나」 길. 한 방향(할 일 → 자리) · 문제 글에 답 낱말 없음.
    pc = 그 길을 해 보는 PC 연습 id → PC_NUM(공개만들기.mjs 가 blender-도우미/연습번호.mjs 로 채움)에서 번호·제목 */
-const PC_NUM = {"중급-9-04-모델불러오기":{"n":119,"g":"중급","t":"다듬기 ④ 모델 불러오기 (STL·GLB·3MF·STEP 한 단추)"},"중급-9-01-받은모델정리":{"n":116,"g":"중급","t":"다듬기 ① 받은 모델 한 번에 정리 (구멍·부스러기·바닥)"},"중급-10-03-뱀부로보내기":{"n":60,"g":"중급","t":"마무리 ③ 뱀부로 보내기 (한 번에 3MF + 뱀부 열기)"},"중급-7-06-너트자리":{"n":106,"g":"중급","t":"구멍 ⑥ 육각 너트 자리"},"중급-5-05-케이스만들기":{"n":81,"g":"중급","t":"케이스 ① 단추로 휴지 케이스 만들기 (몸통 + 뚜껑)"},"중급-6-03-턱단추":{"n":89,"g":"중급","t":"립 ③ 브라보 「뚜껑 턱 만들기」"},"중급-6-04-뚜껑몸통나누기":{"n":90,"g":"중급","t":"나누기 ① 뚜껑·몸통으로 나누기 (자른 곳 막기)"},"중급-10-01-프린트전손질":{"n":58,"g":"중급","t":"마무리 ① 프린트 전 손질 (크기 굳히기 · 바닥 · 눕히기)"},"중급-5-04-속비우기단추":{"n":80,"g":"중급","t":"속 파기 ④ 브라보 「속 비우기 (통으로)」"},"중급-6-05-커서높이로나누기":{"n":91,"g":"중급","t":"나누기 ② 커서 높이로 나누기 (누른 곳부터 넓히기)"},"중급-6-13-경첩":{"n":99,"g":"중급","t":"나누기 ⑩ 여닫이 경첩 달기"},"중급-6-07-펜툴로떼기":{"n":93,"g":"중급","t":"나누기 ④ 펜툴로 둘러 그려 떼기 (눈·코 자리)"},"중급-10-02-부분마다색재료":{"n":59,"g":"중급","t":"마무리 ② 부분마다 색·재료 (재료별 3MF)"},"중급-5-10-내모양대로파기":{"n":86,"g":"중급","t":"케이스 ⑥ 내 모양대로 파기 · 붙이기"},"중급-7-11-부품붙이기":{"n":111,"g":"중급","t":"부품 ⑪ 자료 부품 파내기 (스냅핀 구멍)"},"중급-1-02-구멍메우기":{"n":52,"g":"중급","t":"구멍 메우기: Grid Fill"},"중급-2-03-기울어진면맞추기":{"n":63,"g":"중급","t":"기울어진 판에 윗면 맞추기"},"뱀부-06-서포트":{"n":6,"g":"뱀부-기초","t":"서포트 켜기"},"뱀부-12-서포트틈":{"n":2,"g":"뱀부-노트","t":"서포트 틈 맞춰 잘 떼기"},"뱀부-14-솔기":{"n":4,"g":"뱀부-노트","t":"재봉선(Z 솔기) 감추기 · 스카프"},"뱀부-17-얇은글씨":{"n":7,"g":"뱀부-노트","t":"얇은 글씨 살리기 (Arachne)"},"뱀부-08-페인팅":{"n":8,"g":"뱀부-기초","t":"윗면 칠하기"}};
+const PC_NUM = {"중급-9-04-모델불러오기":{"n":128,"g":"중급","t":"다듬기 ④ 모델 불러오기 (STL·GLB·3MF·STEP 한 단추)"},"중급-9-01-받은모델정리":{"n":125,"g":"중급","t":"다듬기 ① 받은 모델 한 번에 정리 (구멍·부스러기·바닥)"},"중급-10-03-뱀부로보내기":{"n":60,"g":"중급","t":"마무리 ③ 뱀부로 보내기 (한 번에 3MF + 뱀부 열기)"},"중급-7-06-너트자리":{"n":115,"g":"중급","t":"구멍 ⑥ 육각 너트 자리"},"중급-5-05-케이스만들기":{"n":90,"g":"중급","t":"케이스 ① 단추로 휴지 케이스 만들기 (몸통 + 뚜껑)"},"중급-6-03-턱단추":{"n":98,"g":"중급","t":"립 ③ 브라보 「뚜껑 턱 만들기」"},"중급-6-04-뚜껑몸통나누기":{"n":99,"g":"중급","t":"나누기 ① 뚜껑·몸통으로 나누기 (자른 곳 막기)"},"중급-10-01-프린트전손질":{"n":58,"g":"중급","t":"마무리 ① 프린트 전 손질 (크기 굳히기 · 바닥 · 눕히기)"},"중급-5-04-속비우기단추":{"n":89,"g":"중급","t":"속 파기 ④ 브라보 「속 비우기 (통으로)」"},"중급-6-05-커서높이로나누기":{"n":100,"g":"중급","t":"나누기 ② 커서 높이로 나누기 (누른 곳부터 넓히기)"},"중급-6-13-경첩":{"n":108,"g":"중급","t":"나누기 ⑩ 여닫이 경첩 달기"},"중급-6-07-펜툴로떼기":{"n":102,"g":"중급","t":"나누기 ④ 펜툴로 둘러 그려 떼기 (눈·코 자리)"},"중급-10-02-부분마다색재료":{"n":59,"g":"중급","t":"마무리 ② 부분마다 색·재료 (재료별 3MF)"},"중급-5-10-내모양대로파기":{"n":95,"g":"중급","t":"케이스 ⑥ 내 모양대로 파기 · 붙이기"},"중급-7-11-부품붙이기":{"n":120,"g":"중급","t":"부품 ⑪ 자료 부품 파내기 (스냅핀 구멍)"},"중급-1-02-구멍메우기":{"n":52,"g":"중급","t":"구멍 메우기: Grid Fill"},"중급-2-03-기울어진면맞추기":{"n":72,"g":"중급","t":"기울어진 판에 윗면 맞추기"},"뱀부-06-서포트":{"n":6,"g":"뱀부-기초","t":"서포트 켜기"},"뱀부-12-서포트틈":{"n":2,"g":"뱀부-노트","t":"서포트 틈 맞춰 잘 떼기"},"뱀부-14-솔기":{"n":4,"g":"뱀부-노트","t":"재봉선(Z 솔기) 감추기 · 스카프"},"뱀부-17-얇은글씨":{"n":7,"g":"뱀부-노트","t":"얇은 글씨 살리기 (Arachne)"},"뱀부-08-페인팅":{"n":8,"g":"뱀부-기초","t":"윗면 칠하기"}};
 const MUST_CAT = 16;
 const MUST_CARDS = [
  {id:"mstart", cat:16, kind:"menu", one:true, keys:["🎯 시작"], ko:"시작 탭 — ① 불러오기 · ② 정리하기 · ③ 뱀부로 보내기", en:"브라보 › 🎯 시작", task:"받은 모델을 불러오고, 손보고, 프린터 프로그램으로 넘기는 큰 단추 ①②③ 이 모인 탭은?", mode:"블렌더 · N 칸 브라보 탭",
@@ -1281,7 +1409,7 @@ window.addEventListener("pagehide", ()=>{
 
 /* 새 판 저절로 받기 (11-15 「폰에 내용이 안 바뀌였던데?」 — 폰 브라우저가 옛 페이지를 들고 있었음) — 공개만들기.mjs 가 BUILD 를 채움.
    열 때·다시 볼 때 새 주소로 페이지를 몰래 받아 BUILD 가 다르면 바꿔 끼움. 문제 푸는 중(S)엔 안 끊음 — 처음 화면으로 오면 그때. */
-const BUILD = "6fc525a7dc";
+const BUILD = "13ea622e09";
 async function checkBuild(){
   if (!BUILD || S) return;
   try{
