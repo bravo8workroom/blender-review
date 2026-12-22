@@ -1148,6 +1148,8 @@ const RULE=[[/bydistance/,"m"],[/atcenter/,"wAtCenter"],[/nonmanifold/,"nonman"]
 /* 뱀부 연습 — 메뉴 이름이 들어 있으면 그 카드 그림 */
 const BAM=[[/커넥터/,"bconn"],[/^클릭→f→/,"blay"],[/^클릭→s→/,"bscale"],[/ctrl\+c→ctrl\+v/,"bkclone"],[/→a$/,"barr"],[/혼합필라멘트/,"bmix"],[/필라멘트교체/,"bfil"],[/물통/,"mbfill"],[/^「총/,"bweight"],[/다림질/,"biron"],[/상단z거리/,"btopz"],[/상단인터페이스/,"mbif"],[/라프트인터페이스/,"bsupif"],[/스카프/,"mbscarf"],[/재봉선/,"bseam"],[/퍼지/,"bfuzzy"],[/첫레이어/,"bfirst"],[/상단레이어/,"btoplay"],[/레이어높이/,"blh"],[/벽수/,"bwall"],[/브릿지/,"bbridge"],[/밀도/,"bdens"],[/일시중지/,"bpause"],[/svg/,"bsvg"]];
 const forKey=(n,ko,bam)=>{if(bam)return (BAM.find(r=>r[0].test(n))||[0,""])[1];
+  if(/^alt\+s/.test(n))return /처음|되돌|배율/.test(ko)?"as":"wShrinkFatten";   // 편집 모드의 Alt+S = 부풀리기
+  if(/^e→-/.test(n))return "bbool";   // 아래로 파기
   const h=RULE.find(r=>r[0].test(n));if(h)return h[1];
   if(/^([xyz]→)?-?[\d.]+→enter$/.test(n))return /배로/.test(ko)?"s":/\d도/.test(ko)?"r":/테두리/.test(ko)?"i":/깎/.test(ko)?"cb":/올려|올리|내려|보내|옮|가서|옆에/.test(ko)?"g":"-";   // 숫자만 치는 단계는 할 일 글로 가림
   return ""};
@@ -1486,9 +1488,8 @@ function picId(c){
   const pool = CARDS.filter(x=>x.cat!==PICK_CAT && (kindOf(x)==="key"||kindOf(x)==="mouse") && PIC.has(x.id) && ![18,19,20].includes(x.cat) && (bam || ![11,12,21].includes(x.cat)));
   if (bam) pool.sort((a,b)=>[11,12,21].includes(b.cat)-[11,12,21].includes(a.cat));
   const hit = k => pool.find(x=>keyNorm(x.keys.join("+")+(x.then?"→"+x.then:""))===k && !(x.ctx&&x.id==="modapply"));
-  if (hit(full)) return hit(full).id;
   const r = PIC.forKey(keyNorm(c.keys.join("+")), c.ko, bam);   // "-" = 짝이 없다고 정한 것
-  return r==="-" ? "" : r || (hit(first)||{id:""}).id;
+  return r==="-" ? "" : r || (hit(full) || hit(first) || {id:""}).id;
 }
 const pairHtml = c => { const s = PIC.pair(picId(c)); return s ? `<div class="pic">${s}</div>` : ""; };
 const oneHtml = c => PIC.one(picId(c));
@@ -1912,7 +1913,7 @@ window.addEventListener("pagehide", ()=>{
 
 /* 새 판 저절로 받기 (11-15 「폰에 내용이 안 바뀌였던데?」 — 폰 브라우저가 옛 페이지를 들고 있었음) — 공개만들기.mjs 가 BUILD 를 채움.
    열 때·다시 볼 때 새 주소로 페이지를 몰래 받아 BUILD 가 다르면 바꿔 끼움. 문제 푸는 중(S)엔 안 끊음 — 처음 화면으로 오면 그때. */
-const BUILD = "6769ab5d50";
+const BUILD = "8c28707302";
 async function checkBuild(){
   if (!BUILD || S) return;
   try{
