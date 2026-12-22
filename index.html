@@ -75,6 +75,8 @@ h1{font-size:1.5em;line-height:1.3;margin:0;text-wrap:balance;letter-spacing:-.0
 .icb{width:36px;height:40px;border:0;background:none;color:#b4bcc5;font-size:1.25em;font-weight:400;line-height:1;padding:0}   /* ☆ · − 같은 연회색, 테두리·바탕 없음 (사장님 11-16) */
 .icb[data-out]{font-size:1.6em}
 .qhead .icb{height:36px}
+.known{align-self:center;min-height:48px;border:0;background:none;font-weight:700;font-size:.88em;color:var(--soft);padding:6px 12px}
+.known[aria-pressed="true"]{color:var(--ok)}
 .fb .icons{justify-content:flex-end;margin:6px 0 10px}
 .boxes{display:flex;gap:3px}
 .boxes i{width:9px;height:14px;border-radius:3px;background:var(--line)}
@@ -720,8 +722,8 @@ let outbox = safe("bk.outbox") || [];
    pc.rec = PC 서버가 맞춘 카드별 「PC에서 해 봄」 횟수 · pk.<해시> = 「📱 폰에 넣기」 고른 연습 → ⑭ 카드 · x.out = 복습에서 뺀 카드 */
 const PICK_CAT = 14;
 const isExtraId = k => /^(pc|pk|x)\./.test(k);
-let EXTRA = {}, PCREC = {}, OUT = {at:0, ids:[]}, STAR = [];
-const MINE = ["x.out","x.star"];   // 폰에서 고르는 줄(빼기 · ★ 별표) — 늦게 바꾼 쪽이 이김
+let EXTRA = {}, PCREC = {}, OUT = {at:0, ids:[]}, STAR = [], KNOWN = [];
+const MINE = ["x.out","x.star","x.known"];   // 폰에서 고르는 줄(빼기 · ★ 별표) — 늦게 바꾼 쪽이 이김
 const keyNorm = s => String(s).replace(/\([^)]*\)/g,"").replace(/\s+/g,"").toLowerCase();
 function setPicked(){ // PC 연습 전부의 시험 문제 → ⑭ 카드 (11-15 19:27 「중급도 · 초급 포함 · 자주 쓰는 거 위주로」). 한 방향(시험 글 → 키) · ⑭ 안에서 같은 키는 한 번 · 키 아닌 단계·문제 없는 단계는 뺌
   // 순서 = 많은 연습에 나오는 키 먼저 → 같으면 PC에서 해 본 것 → 기초 → 중급. 같은 키가 여러 연습에 있으면 이미 배우기 시작한 카드(id)를 그대로 살린다
@@ -760,10 +762,12 @@ function applyExtra(){
   PCREC = (EXTRA["pc.rec"] && EXTRA["pc.rec"].rec) || {};
   const o = EXTRA["x.out"]; OUT = o ? {at:o.at||0, ids:Array.isArray(o.ids)?o.ids:[]} : {at:0, ids:[]};
   const st = EXTRA["x.star"]; STAR = st && Array.isArray(st.ids) ? st.ids : [];
+  const kn = EXTRA["x.known"]; KNOWN = kn && Array.isArray(kn.ids) ? kn.ids : [];
   setPicked();
 }
 const isOut = c => OUT.ids.includes(c.id);
 const isStar = c => STAR.includes(c.id);
+const isKnown = c => KNOWN.includes(c.id);
 const liveCards = () => CARDS.filter(c=>!isOut(c));
 const liveIds = () => ITEM_IDS.filter(id=>!OUT.ids.includes(id.split(".")[0]));
 const pcCount = c => c.cat===PICK_CAT ? c.pcN : PCREC[c.id];
@@ -849,6 +853,20 @@ function toggleMine(key, cid){ // 빼기 · ★ 별표 켜고 끄기 — 일정�
 }
 const toggleOut = cid => toggleMine("x.out", cid);    // 복습에서 빼기 ↔ 되돌리기 — 문제·숫자에서만 뺀다
 const toggleStar = cid => toggleMine("x.star", cid);  // ★ 별표 — 첫 화면 「별표만 공부」로 모아 풀기 (11-16)
+/* 외웠어요 (12-22) — 체크하면 매일 복습에서 빠지고 KNOWN_DAYS 뒤 한 번만 확인. 틀리면 체크가 저절로 풀리고 내일부터 다시 */
+const KNOWN_DAYS = 30;
+function setKnown(c, on, wrongItem){
+  if (isKnown(c)!==on) toggleMine("x.known", c.id);
+  const t = today(), far = SRS.addDays(t,KNOWN_DAYS), tom = SRS.addDays(t,1);
+  dirsOf(c).forEach(d=>{ const id = c.id+"."+d, it = items[id];
+    if (on) items[id] = {...it, box:Math.max(1,it.box), due:!it.due || it.due<far ? far : it.due};
+    else items[id] = {...it, box:id===wrongItem ? 1 : Math.max(1,it.box), due:!it.due || it.due>tom ? tom : it.due};
+    saveItem(id); });
+  if (on && S) S.queue = S.queue.filter(x=>(x.card || x.item.split(".")[0])!==c.id);
+}
+const knownText = c => isKnown(c) ? "☑ 외웠어요 · 한 달 뒤 한 번만 나와요" : "☐ 외웠어요";
+const knownHtml = c => `<button class="known" data-known="${c.id}" aria-pressed="${isKnown(c)}">${knownText(c)}</button>`;
+function knownBind(root, c, after){ root.querySelectorAll("[data-known]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const on = !isKnown(c); setKnown(c,on); b.textContent = knownText(c); b.setAttribute("aria-pressed",String(on)); if (after) after(on); }); }
 const iconsHtml = c => `<span class="icons"><button class="icb${isStar(c)?" on":""}" data-star="${c.id}" aria-pressed="${isStar(c)}" title="별표 — 모아서 집중 공부" aria-label="별표">${isStar(c)?"★":"☆"}</button><button class="icb${isOut(c)?" on":""}" data-out="${c.id}" aria-pressed="${isOut(c)}" title="문제에서 빼기" aria-label="문제에서 빼기">−</button></span>`;
 function iconBind(root, c, onOut){ // 문제·설명·답 뒤 화면의 ☆ · − — 그 자리에서 바뀜, 빼면 이번 회차에서도 그 카드 문제를 지움
   root.querySelectorAll("[data-star]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); toggleStar(c.id); const on=isStar(c); b.classList.toggle("on",on); b.textContent=on?"★":"☆"; b.setAttribute("aria-pressed",String(on)); });
@@ -1090,15 +1108,16 @@ function home(){
 }
 
 /* ===== 분류 화면 ===== */
+const quizCards = n => { const cs = liveCards().filter(c=>c.cat===n), left = cs.filter(c=>!isKnown(c)); return left.length ? left : cs; };   // 외운 카드는 빼고 — 다 외웠으면 전부
 function catView(n){
   const ct = CATS.find(x=>x.n===n), cs = liveCards().filter(c=>c.cat===n), outs = CARDS.filter(c=>c.cat===n && isOut(c));
   const fams = FAMS.filter(f=>f.members.some(id=>BY[id].cat===n));
   const rows = cs.map((c,i)=>{
     const b = boxOf(c);
-    const tag = b===0 ? `<span class="tag new">처음</span>` : learnedCard(c) ? `<span class="tag">익힘</span>` : "";
+    const tag = isKnown(c) ? `<span class="tag">외움</span>` : b===0 ? `<span class="tag new">처음</span>` : learnedCard(c) ? `<span class="tag">익힘</span>` : "";
     const gk = x => n===PICK_CAT ? x.band : x.mode;
     const grp = (n===WORD_CAT || n===PICK_CAT) && (i===0 || gk(cs[i-1])!==gk(c)) ? `<div class="sect">${esc(n===PICK_CAT ? c.band : c.where[0])}</div>` : "";   // 낱말은 무리마다 · 시험은 얼마나 자주 나오는지로 제목
-    return grp + `<div class="crow"><div class="top"><button class="main" data-id="${c.id}" aria-expanded="false"><span class="nm">${tokHtml(c)}<b>${esc(c.ko)} ${tag}</b><span class="sub">${esc(c.en)}</span></span>${boxesHtml(b)}</button>${iconsHtml(c)}</div><div class="detail" hidden>${cardInfo(c,false)}</div></div>`;
+    return grp + `<div class="crow"><div class="top"><button class="main" data-id="${c.id}" aria-expanded="false"><span class="nm">${tokHtml(c)}<b>${esc(c.ko)} ${tag}</b><span class="sub">${esc(c.en)}</span></span>${boxesHtml(b)}</button>${iconsHtml(c)}</div><div class="detail" hidden>${cardInfo(c,false)}${knownHtml(c)}</div></div>`;
   }).join("");
   $view.innerHTML = `
   <div class="wrap">
@@ -1108,7 +1127,7 @@ function catView(n){
     ${fams.length ? `<div class="sect">외우는 꾀 · 가족으로 묶어 보기</div>${fams.map(f=>famHtml(f)).join("")}` : ""}
     <div class="sect">카드 ${cs.length}장 · 누르면 펼쳐져요</div>
     <div class="cards">${rows}</div>
-    ${cs.length ? `<button class="big" id="go">이 분류만 문제 풀기 (${cs.length}장)</button>
+    ${cs.length ? `<button class="big" id="go">이 분류만 문제 풀기 (${quizCards(n).length}장)</button>
     <p class="note">처음 보는 카드는 설명부터 나오고, 내일부터 매일 10분 복습에 섞여 나와요.</p>` : ""}
     ${outs.length ? `<details class="outs"><summary>뺀 카드 ${outs.length}장 · 복습에 안 나와요</summary>${outs.map(c=>`<div class="orow">${tokHtml(c)}<b>${esc(c.ko)}</b><button class="ghost" data-back="${c.id}">되돌리기</button></div>`).join("")}</details>` : ""}
   </div>`;
@@ -1116,6 +1135,7 @@ function catView(n){
   const go = document.getElementById("go"); if (go) go.onclick = () => startCat(n);
   $view.querySelectorAll("[data-out],[data-back]").forEach(b=>b.onclick=()=>{ const back = !!b.dataset.back, y = scrollY; toggleOut(b.dataset.out||b.dataset.back); catView(n); if(back){ const d=$view.querySelector(".outs"); if(d) d.open=true; } scrollTo(0,y); });
   $view.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{ const y = scrollY; toggleStar(b.dataset.star); catView(n); scrollTo(0,y); });
+  $view.querySelectorAll("[data-known]").forEach(b=>b.onclick=()=>{ const id = b.dataset.known, c = BY[id], y = scrollY; setKnown(c,!isKnown(c)); catView(n); const m = $view.querySelector(`.main[data-id="${id}"]`); if (m) m.click(); scrollTo(0,y); });
   $view.querySelectorAll(".crow .main").forEach(b=>b.onclick=()=>{ const d=b.closest(".crow").querySelector(".detail"); d.hidden=!d.hidden; b.setAttribute("aria-expanded", String(!d.hidden)); });
   if (n !== catView.last) window.scrollTo(0,0); catView.last = n;
 }
@@ -1171,13 +1191,13 @@ function startMore(){
   if (!q.length){ // 남은 게 없으면: 새 카드 더 → 아니면 미리 한 번 더
     const fresh = freshList(SRS.NEW_PER_DAY);
     if (fresh.length) q = fresh.map(c=>({t:"intro",card:c.id}));
-    else q = separate(shuffle(liveIds()).sort((a,b)=>items[a].box-items[b].box).slice(0,12).map(id=>({t:"q",item:id,need:1,attempt:0,practice:true})));
+    else q = separate(shuffle(liveIds().filter(id=>!KNOWN.includes(id.split(".")[0]))).sort((a,b)=>items[a].box-items[b].box).slice(0,12).map(id=>({t:"q",item:id,need:1,attempt:0,practice:true})));
   }
   begin(q,"more");
 }
 function startWrong(ids){ begin(separate(shuffle(ids).map(id=>({t:"q",item:id,need:1,attempt:0,practice:true}))),"wrong"); }
 function startCat(n){ // 분류 공부: 처음 카드는 설명부터(오늘 배운 카드로 일정에 들어감), 아는 카드는 연습(일정 안 바뀜)
-  const cs = liveCards().filter(c=>c.cat===n);
+  const cs = quizCards(n);
   const intros = cs.filter(c=>items[headId(c)].box===0).map(c=>({t:"intro",card:c.id}));
   const known = shuffle(cs.filter(c=>items[headId(c)].box>0).flatMap(c=>dirsOf(c).map(d=>({t:"q",item:c.id+"."+d,need:1,attempt:0,practice:true}))));
   begin(separate([...intros, ...known]), "cat", n);
@@ -1215,10 +1235,12 @@ function intro(e, back){
     <div class="qhead"><span class="chip">새 카드 · ${esc(CATS.find(x=>x.n===c.cat).name)}</span><span>${esc(c.mode)}</span>${iconsHtml(c)}</div>
     ${cardInfo(c)}
     <button class="big" id="ok">알겠어요</button>
+    ${knownHtml(c)}
     ${backBtn()}
   </div>`;
   bindBack();
   iconBind($view.querySelector(".qhead"), c, on=>{ if (on) next(); });
+  knownBind($view, c, on=>{ if (on){ remember(c.id); next(); } });
   window.scrollTo(0,0);
   document.getElementById("ok").onclick = () => {
     remember(c.id);
@@ -1270,12 +1292,14 @@ function ask(e){
     <div class="qhead"><span class="chip">${chipText(e)}</span><span>${esc(c.mode)} · 남은 문제 ${left}</span>${iconsHtml(c)}</div>
     ${prompt}
     <div class="choices">${opts.map(choice).join("")}</div>
+    ${knownHtml(c)}
     <button class="ghost" id="idk">모르겠어요 → 정답 보기</button>
     ${backBtn()}
   </div>`;
   bindBack();
   iconBind($view.querySelector(".qhead"), c, on=>{ if (on) next(); });
   window.scrollTo(0,0);
+  knownBind($view, c);
   $view.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
     const pick = b.dataset.id, ok = pick===c.id;
     $view.querySelectorAll(".choice").forEach(x=>{ x.disabled=true; if(x.dataset.id===c.id) x.classList.add("right"); else if(x.dataset.id===pick) x.classList.add("wrongpick"); });
@@ -1312,11 +1336,13 @@ function askAsm(e,c,lv){
       <div class="built" id="built">고른 키가 여기 보여요</div>
     </div>
     <button class="big" id="chk" disabled>이렇게 누를래요</button>
+    ${knownHtml(c)}
     <button class="ghost" id="idk">모르겠어요 → 정답 보기</button>
     ${backBtn()}
   </div>`;
   bindBack();
   window.scrollTo(0,0);
+  knownBind($view, c);
   const built = document.getElementById("built"), chk = document.getElementById("chk");
   const pressed = () => [...MODS.filter(m=>sel.mods.has(m)), sel.l].filter(Boolean);
   const draw = () => {
@@ -1344,12 +1370,15 @@ function settle(e,c,ok,wrongLine){
   remember(c.id); e.opts = null; e.lets = null; e.thens = null;
   // 기록 — 뒤로 가서 이 카드 답을 보고 맞혔으면 일정에 안 넣고 나중에 한 번 더
   const peeked = e.peeked && ok; e.peeked = false;
+  const wasKnown = isKnown(c);
   if (!e.practice && !peeked){ items[e.item] = SRS.grade(items[e.item], ok, t); saveItem(e.item); }
+  if (wasKnown){ if (!ok) setKnown(c,false,e.item); else if (!peeked) setKnown(c,true); }   // 외운 카드: 틀리면 체크 풀림 · 맞히면 다시 한 달 뒤
   const r = dayRec(); r.answered++; if(ok) r.correct++; else if(!r.wrongs.includes(e.item)) r.wrongs.push(e.item);
   S.answered++; if(ok) S.correct++; else S.wrongSet.add(e.item);
   bankDay();
   // 회차 안 다시 내기
   e.attempt++; if (ok && !peeked) e.need--; else e.need = Math.max(e.need,1);
+  if (wasKnown && ok) e.need = 0;
   if (e.need>0) S.queue = SRS.reinsert(S.queue, e);
   const fam = famsOf(c.id)[0];
   const fb = document.createElement("div");
@@ -1357,15 +1386,18 @@ function settle(e,c,ok,wrongLine){
   fb.innerHTML = `
     <div class="head">${peeked ? "맞아요 · 설명 보고 맞힌 거라 나중에 한 번 더 나와요" : ok ? "맞아요" : "다시 나올 카드로 보냈어요"}</div>
     <p>${tokHtml(c)} = <b>${esc(c.ko)}</b> <span class="en">${esc(c.en)}</span></p>
+    ${wasKnown && !ok ? `<p><b>「외웠어요」 체크를 풀었어요.</b> 내일부터 다시 복습에 나와요.</p>` : ""}
     ${wrongLine}
     ${menuHtml(c)}
     ${c.one ? `<p><b>${esc(c.why)}</b></p><p class="why">${esc(c.origin)}</p>` : `<p class="why">${esc(c.origin)} · ${esc(c.why)}</p>`}
     ${fam ? `<p class="why">가족: <b>${esc(fam.title)}</b></p>` : ""}
     ${pcGo(c) ? (ok ? `<p class="why">🖥 ${esc(pcGo(c))}</p>` : `<p>👉 <b>${esc(pcGo(c))}</b> 에서 해 보세요</p>`) : ""}
     ${iconsHtml(c)}
-    <button class="big" id="nx">다음</button>`;
+    <button class="big" id="nx">다음</button>
+    ${knownHtml(c)}`;
   $view.querySelector(".wrap").appendChild(fb);
-  iconBind(fb, c, null);
+  $view.querySelectorAll("[data-known]").forEach(x=>{ if (!fb.contains(x)) x.remove(); });
+  iconBind(fb, c, null); knownBind(fb, c);
   $view.querySelectorAll(".qhead .icons").forEach(x=>x.remove());   // 답 뒤엔 아래 한 벌만
   document.getElementById("nx").onclick = ()=>{ next(); };
   document.getElementById("nx").focus({preventScroll:true});
@@ -1409,7 +1441,7 @@ window.addEventListener("pagehide", ()=>{
 
 /* 새 판 저절로 받기 (11-15 「폰에 내용이 안 바뀌였던데?」 — 폰 브라우저가 옛 페이지를 들고 있었음) — 공개만들기.mjs 가 BUILD 를 채움.
    열 때·다시 볼 때 새 주소로 페이지를 몰래 받아 BUILD 가 다르면 바꿔 끼움. 문제 푸는 중(S)엔 안 끊음 — 처음 화면으로 오면 그때. */
-const BUILD = "13ea622e09";
+const BUILD = "930df9fb80";
 async function checkBuild(){
   if (!BUILD || S) return;
   try{
