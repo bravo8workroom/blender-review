@@ -856,11 +856,12 @@ const toggleStar = cid => toggleMine("x.star", cid);  // ★ 별표 — 첫 화�
 /* 외웠어요 (12-22) — 체크하면 매일 복습에서 빠지고 KNOWN_DAYS 뒤 한 번만 확인. 틀리면 체크가 저절로 풀리고 내일부터 다시 */
 const KNOWN_DAYS = 30;
 function setKnown(c, on, wrongItem){
-  if (isKnown(c)!==on) toggleMine("x.known", c.id);
+  const was = isKnown(c); if (was!==on) toggleMine("x.known", c.id);
   const t = today(), far = SRS.addDays(t,KNOWN_DAYS), tom = SRS.addDays(t,1);
   dirsOf(c).forEach(d=>{ const id = c.id+"."+d, it = items[id];
-    if (on) items[id] = {...it, box:Math.max(1,it.box), due:!it.due || it.due<far ? far : it.due};
-    else items[id] = {...it, box:id===wrongItem ? 1 : Math.max(1,it.box), due:!it.due || it.due>tom ? tom : it.due};
+    if (on) items[id] = {...it, kd:was ? it.kd : it.due, box:Math.max(1,it.box), due:!it.due || it.due<far ? far : it.due};
+    else if (!wrongItem && it.kd) items[id] = {...it, kd:null, due:it.kd};   // 손으로 풀면 체크 전 날짜로 되돌림
+    else items[id] = {...it, kd:null, box:id===wrongItem ? 1 : Math.max(1,it.box), due:!it.due || it.due>tom ? tom : it.due};
     saveItem(id); });
   if (on && S) S.queue = S.queue.filter(x=>(x.card || x.item.split(".")[0])!==c.id);
 }
@@ -1441,7 +1442,7 @@ window.addEventListener("pagehide", ()=>{
 
 /* 새 판 저절로 받기 (11-15 「폰에 내용이 안 바뀌였던데?」 — 폰 브라우저가 옛 페이지를 들고 있었음) — 공개만들기.mjs 가 BUILD 를 채움.
    열 때·다시 볼 때 새 주소로 페이지를 몰래 받아 BUILD 가 다르면 바꿔 끼움. 문제 푸는 중(S)엔 안 끊음 — 처음 화면으로 오면 그때. */
-const BUILD = "930df9fb80";
+const BUILD = "9c32678a4e";
 async function checkBuild(){
   if (!BUILD || S) return;
   try{
