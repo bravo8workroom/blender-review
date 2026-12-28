@@ -178,6 +178,7 @@ kbd{font-family:var(--f-key);font-weight:800;display:inline-flex;align-items:cen
 
 .progs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}
 .prog{font:inherit;font-weight:700;color:inherit;min-height:52px;padding:8px 6px;border-radius:12px;border:1.5px solid #c9d0d8;background:transparent;word-break:keep-all}
+a.prog{display:block;box-sizing:border-box;text-align:center;text-decoration:none}
 .prog small{display:block;font-weight:400;font-size:.78em;color:var(--soft)}
 .prog[aria-pressed="true"]{background:#e87d0d;border-color:#e87d0d;color:#fff}.prog[aria-pressed="true"] small{color:#fff}
 .pghead{font-size:1.2em;font-weight:800;margin:22px 0 4px}
@@ -1803,7 +1804,7 @@ function home(){
   const nothing = due===0 && newToday===0, starN = liveCards().filter(isStar).length;
   $view.innerHTML = `
   <div class="wrap">
-    <div class="progs">${PROGS.map(p=>`<button class="prog" data-prog="${p.k}" aria-pressed="${p.k===PROG}">${p.n}<small>${CARDS.filter(c=>!isOut(c) && (!p.k || progOf(c)===p.k)).length}장</small></button>`).join("")}</div>
+    <div class="progs">${PROGS.map(p=>`<button class="prog" data-prog="${p.k}" aria-pressed="${p.k===PROG}">${p.n}<small>${CARDS.filter(c=>!isOut(c) && (!p.k || progOf(c)===p.k)).length}장</small></button>`).join("")}<a class="prog" href="https://claude.ai/artifact/1T3Rn9GreoNmfExNca2Xvk" target="_blank" rel="noopener">3D 노트<small>공책 열기</small></a></div>
     <h1>${nothing ? "오늘 나올 카드는 다 했어요" : `오늘 연습 ${due + newToday*2}문제`}</h1>
     <div class="stats">
       <div class="stat"><b>${due}</b><span>복습할 문제</span></div>
@@ -2170,7 +2171,7 @@ window.addEventListener("pagehide", ()=>{
 
 /* 새 판 저절로 받기 (11-15 「폰에 내용이 안 바뀌였던데?」 — 폰 브라우저가 옛 페이지를 들고 있었음) — 공개만들기.mjs 가 BUILD 를 채움.
    열 때·다시 볼 때 새 주소로 페이지를 몰래 받아 BUILD 가 다르면 바꿔 끼움. 문제 푸는 중(S)엔 안 끊음 — 처음 화면으로 오면 그때. */
-const BUILD = "6f4ec0b0e0";
+const BUILD = "08fac4ac25";
 async function checkBuild(){
   if (!BUILD || S) return;
   try{
